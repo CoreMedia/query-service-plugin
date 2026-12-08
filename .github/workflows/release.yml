@@ -131,21 +131,6 @@ jobs:
           done
           echo "${RESULT}" > "target/bundle/query-service-${VERSION}.json"
 
-      - name: Publish OCI plugin artifacts
-        if: ${{ !inputs.dry_run }}
-        uses: CoreMedia/platform.oci-tooling/actions/release-plugins@c91dc8dd03c9b6d1b0f13ee5d2cb3da42d9dc83a # v0.2.1
-        with:
-          plugin-name: query-service
-          plugin-descriptor: query-service.json
-          version: ${{ steps.set-release-version.outputs.version }}
-          registry-username: ${{ secrets.NEXUS_GITHUB_ACTIONS_IMAGE_RELEASES_USERNAME }}
-          registry-password: ${{ secrets.NEXUS_GITHUB_ACTIONS_IMAGE_RELEASES_PASSWORD }}
-
-      - name: Remove OCI build files
-        # keep them out of the next snapshot version commit
-        if: ${{ !inputs.dry_run }}
-        run: rm -rf .oci-build build-plugin.sh
-
       - name: Set Next Snapshot Version
         if: ${{ github.event.inputs.dry_run == 'false' }}
         id: set-snapshot-version
@@ -199,3 +184,13 @@ jobs:
         if: ${{ github.event.inputs.dry_run == 'false' }}
         run: |
           find target/bundle -type f -maxdepth 1 -exec aws s3 cp --sse AES256 {} s3://io.coremedia.plugins.eu-west-1/coremedia/query-service-plugin/${{ steps.set-release-version.outputs.version }}/ \;
+
+      - name: Publish OCI plugin artifacts
+        if: ${{ !inputs.dry_run }}
+        uses: CoreMedia/platform.oci-tooling/actions/release-plugins@c91dc8dd03c9b6d1b0f13ee5d2cb3da42d9dc83a # v0.2.1
+        with:
+          plugin-name: query-service
+          plugin-descriptor: query-service.json
+          version: ${{ steps.set-release-version.outputs.version }}
+          registry-username: ${{ secrets.NEXUS_GITHUB_ACTIONS_IMAGE_RELEASES_USERNAME }}
+          registry-password: ${{ secrets.NEXUS_GITHUB_ACTIONS_IMAGE_RELEASES_PASSWORD }}
